@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Cuestionario interactivo de 3 preguntas para evaluar habilidades de lectura crítica y pensamiento crítico en estudiantes universitarios.">
+<title>Pensamiento crítico | Lectura crítica universitaria</title>
+<style>
+:root{
+  --ink:#17243a;--muted:#607086;--blue:#2457a6;--cyan:#16a6a1;
+  --paper:#f4f7fb;--card:#fff;--line:#dce4ef;--good:#16794b;
+  --bad:#b43b3b;--softgood:#e9f7ef;--softbad:#fff0ef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#edf3fc,#f4fbfa);color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+.container{width:min(920px,94%);margin:32px auto 56px}
+header{background:linear-gradient(120deg,#173b78,#087f88);color:white;padding:30px clamp(20px,5vw,44px);
+  border-radius:22px;box-shadow:0 14px 35px #173b7825}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.76rem;font-weight:800;opacity:.85}
+h1{font-size:clamp(1.7rem,4vw,2.55rem);line-height:1.12;margin:10px 0}
+header p{max-width:720px;margin:12px 0 0;color:#e8f5ff}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.pill{background:#ffffff20;border:1px solid #ffffff40;padding:6px 11px;border-radius:999px;font-size:.82rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,30px);
+  margin-top:20px;box-shadow:0 8px 24px #1c35500b}
+h2{font-size:1.25rem;margin:0 0 10px}
+.instructions{color:var(--muted);margin:0}
+.progress-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin-bottom:9px}
+.progress{height:9px;background:#e8edf5;border-radius:99px;overflow:hidden}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .25s}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+.tag{font-size:.76rem;font-weight:750;color:#24518b;background:#edf4ff;padding:5px 9px;border-radius:7px}
+.question{font-size:1.14rem;font-weight:700;margin:12px 0 18px}
+.options{display:grid;gap:10px}
+.option{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+  cursor:pointer;transition:.15s;background:white}
+.option:hover{border-color:#8caedb;background:#f8fbff}
+.option:has(input:checked){border-color:var(--blue);background:#eef5ff}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option span{flex:1}
+.option.disabled{cursor:default}
+.feedback{margin-top:17px;border-radius:12px;padding:14px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--softgood);border:1px solid #b9e3ca;color:#145d3b}
+.feedback.bad{background:var(--softbad);border:1px solid #f0c5c1;color:#8d2929}
+.feedback strong{display:block;margin-bottom:4px}
+.hint{margin-top:12px}
+.hint summary{color:var(--blue);font-weight:700;cursor:pointer}
+.hint p{color:var(--muted);margin:8px 0 0;font-size:.92rem}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 18px;font-weight:750;font-size:.95rem;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:white}
+.secondary{background:#edf1f7;color:#31445e}
+#finish{display:none}
+.score{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:18px 0}
+.score-number{font-size:2.6rem;font-weight:850;color:var(--blue);line-height:1}
+.level{font-weight:800;font-size:1.05rem}
+.result-intro{color:var(--muted)}
+.dimension{margin:18px 0}
+.dimension-top{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.92rem}
+.bar{height:10px;background:#e9eef5;border-radius:99px;overflow:hidden;margin-top:7px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.result-note{padding:15px;background:#f1f6fc;border-radius:12px;margin-top:20px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin:22px 0}
+@media(max-width:560px){.container{margin:14px auto 35px}header{border-radius:16px}.panel{border-radius:14px}.actions button{flex:1}}
+@media print{body{background:white}.container{width:100%;margin:0}header{box-shadow:none}.actions,#quizPanel,footer{display:none!important}#finish{display:block!important}.panel{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="eyebrow">Evaluación universitaria · Instrumento diagnóstico</div>
+  <h1>Pensamiento crítico: lectura crítica</h1>
+  <p>Cuestionario interactivo de 3 preguntas para valorar la interpretación, el análisis de argumentos y la evaluación de evidencias.</p>
+  <div class="meta"><span class="pill">3 preguntas</span><span class="pill">Nivel universitario</span><span class="pill">Retroalimentación por respuesta</span></div>
+</header>
+
+<section class="panel" id="intro">
+  <h2>Antes de comenzar</h2>
+  <p class="instructions">Lee cada situación con atención. Selecciona la opción más fundamentada en cada una de las preguntas de opción única o selección múltiple[cite: 2]. Al responder cada pregunta recibirás retroalimentación inmediata[cite: 2]. Al finalizar verás tu resultado global y el desempeño por dimensión[cite: 2].</p>
+  <p class="instructions" style="margin-top:10px"><strong>Duración sugerida:</strong> 5 minutos. Cada pregunta vale 1 punto (en preguntas de selección múltiple se debe seleccionar el conjunto completo de opciones válidas para obtener el punto)[cite: 2].</p>
+  <div class="actions"><span></span><button class="primary" id="startBtn">Comenzar cuestionario</button></div>
+</section>
+
+<section class="panel" id="quizPanel" hidden>
+  <div class="progress-head"><span id="progressText">Pregunta 1 de 3</span><span id="progressPct">33 %</span></div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="tags"><span class="tag" id="dimensionTag"></span><span class="tag" id="typeTag"></span></div>
+  <div class="question" id="questionText"></div>
+  <div class="options" id="options"></div>
+  <details class="hint"><summary>Ver pista para razonar</summary><p id="hintText"></p></details>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="actions">
+    <button class="secondary" id="prevBtn">Anterior</button>
+    <button class="primary" id="checkBtn">Comprobar respuesta</button>
+    <button class="primary" id="nextBtn" hidden>Siguiente</button>
+  </div>
+</section>
+
+<section class="panel" id="finish">
+  <h2>Resultados de la evaluación</h2>
+  <p class="result-intro">Tu resultado representa el desempeño en estas tareas de lectura crítica[cite: 2]. Revisa tanto el puntaje global como las dimensiones[cite: 2].</p>
+  <div class="score"><div class="score-number" id="scoreNumber">0/3</div><div><div class="level" id="levelName"></div><div class="result-intro" id="levelDescription"></div></div></div>
+  <h2 style="margin-top:25px">Desempeño por dimensión</h2>
+  <div id="dimensionResults"></div>
+  <div class="result-note" id="recommendation"></div>
+  <div class="actions"><button class="secondary" id="reviewBtn">Revisar respuestas</button><button class="secondary" onclick="window.print()">Imprimir resultados</button><button class="primary" id="restartBtn">Repetir cuestionario</button></div>
+</section>
+<footer>Cuestionario diagnóstico de lectura crítica · Uso educativo</footer>
+</div>
+
+<script>
+const dimensions = [
+  "Interpretación e inferencia",
+  "Análisis argumentativo",
+  "Evaluación de evidencias"
+];
+const questions = [
+{d:0,t:"Opción única",q:"Un texto afirma: «La educación virtual ha ampliado el acceso a la universidad, pero no ha eliminado las desigualdades educativas». ¿Cuál es la interpretación más adecuada?",h:"Presta atención a la relación que establece la conjunción «pero».",o:[
+["A","La educación virtual ha eliminado las desigualdades.","Esta interpretación contradice explícitamente la segunda parte del enunciado."],
+["B","La educación virtual amplía oportunidades, aunque persisten desigualdades.","Reconoce las dos ideas relacionadas por el contraste: ampliación del acceso y persistencia de desigualdades."],
+["C","La educación virtual no ha mejorado el acceso universitario.","El texto afirma expresamente que el acceso se ha ampliado."],
+["D","La desigualdad educativa es consecuencia de la virtualidad.","El texto no establece una relación causal entre virtualidad y desigualdad."]],a:["B"]},
+{d:1,t:"Selección múltiple",q:"Un artículo propone que el uso de inteligencia artificial en la universidad debe evaluarse críticamente. ¿Cuáles de las siguientes preguntas contribuyen directamente a examinar la solidez de sus argumentos? Selecciona todas las pertinentes.",h:"Piensa en los criterios que permiten evaluar la calidad lógica y empírica de una argumentación.",o:[
+["A","¿Qué evidencias respaldan las afirmaciones principales?","Examinar las evidencias permite determinar si las conclusiones tienen fundamento."],
+["B","¿Qué posibles explicaciones alternativas existen?","Considerar explicaciones alternativas ayuda a detectar conclusiones prematuras y razonamientos incompletos."],
+["C","¿Qué tan atractivo resulta el diseño gráfico del artículo?","El diseño puede influir en la presentación, pero no demuestra la validez de los argumentos."],
+["D","¿Qué supuestos y limitaciones reconoce el autor?","Identificar supuestos y limitaciones permite valorar el alcance real de las conclusiones."]],a:["A","B","D"]},
+{d:2,t:"Opción única",q:"Un estudio encuentra que los estudiantes que utilizan IA obtienen mejores calificaciones que quienes no la utilizan. Sin embargo, no controla las diferencias en conocimientos previos, tiempo de estudio ni acompañamiento docente. ¿Qué puede concluirse?",h:"Distingue entre observar que dos variables coinciden y demostrar que una produce la otra.",o:[
+["A","La IA es la causa comprobada de las mejores calificaciones.","Sin controlar variables relevantes no se puede atribuir causalidad a la IA."],
+["B","La IA carece de cualquier relación con el rendimiento.","Los resultados muestran una asociación observada, aunque no permitan determinar su causa."],
+["C","Los conocimientos previos no influyen en el rendimiento.","Precisamente son una variable que debería controlarse para interpretar los resultados."],
+["D","Existe una asociación observada, pero no está demostrada una relación causal.","Es la conclusión que respeta los límites del diseño descrito."]],a:["D"]}
+];
+
+let index=0, answers=Array(questions.length).fill(null), checked=Array(questions.length).fill(false);
+const $=id=>document.getElementById(id);
+$("startBtn").addEventListener("click",()=>{$("intro").hidden=true;$("quizPanel").hidden=false;render()});
+function selectedValues(){
+  return [...document.querySelectorAll('#options input:checked')].map(x=>x.value);
+}
+function render(){
+  const q=questions[index], pct=Math.round((index+1)/questions.length*100);
+  $("progressText").textContent=`Pregunta ${index+1} de ${questions.length}`;
+  $("progressPct").textContent=pct+" %";$("progressBar").style.width=pct+"%";
+  $("dimensionTag").textContent=dimensions[q.d];$("typeTag").textContent=q.t;
+  $("questionText").textContent=q.q;$("hintText").textContent=q.h;
+  $("options").innerHTML="";
+  q.o.forEach(([v,label,fb])=>{
+    const lab=document.createElement("label");lab.className="option"+(checked[index]?" disabled":"");
+    const inp=document.createElement("input");inp.type=q.t==="Selección múltiple"?"checkbox":"radio";
+    inp.name="answer";inp.value=v;inp.checked=answers[index] ? answers[index].includes(v):false;inp.disabled=checked[index];
+    const span=document.createElement("span");span.textContent=label;
+    lab.append(inp,span);$("options").append(lab);
+  });
+  $("feedback").className="feedback";$("feedback").innerHTML="";
+  if(checked[index]) showFeedback();
+  $("checkBtn").hidden=checked[index];$("nextBtn").hidden=!checked[index];
+  $("nextBtn").textContent=index===questions.length-1?"Ver resultados":"Siguiente";
+  $("prevBtn").disabled=index===0;
+}
+function check(){
+  const vals=selectedValues();
+  if(!vals.length){alert("Selecciona una respuesta antes de continuar.");return}
+  answers[index]=vals;checked[index]=true;render();
+}
+function showFeedback(){
+  const q=questions[index],chosen=answers[index]||[];
+  const correct=q.a.every(v=>chosen.includes(v))&&chosen.every(v=>q.a.includes(v));
+  const box=$("feedback");box.className="feedback show "+(correct?"good":"bad");
+  const title=document.createElement("strong");title.textContent=correct?"Respuesta correcta":"Respuesta por revisar";
+  box.append(title);
+  q.o.forEach(([v,label,fb])=>{
+    const p=document.createElement("p");p.style.margin="7px 0";
+    const mark=document.createElement("b");mark.textContent=v+" · "+label+": ";
+    p.append(mark,document.createTextNode(fb));box.append(p);
+  });
+  if(q.t==="Selección múltiple"){
+    const p=document.createElement("p");p.style.marginBottom="0";
+    p.textContent="Para obtener el punto debías seleccionar todas las opciones válidas y ninguna incorrecta.";box.append(p);
+  }
+}
+$("checkBtn").addEventListener("click",check);
+$("prevBtn").addEventListener("click",()=>{if(index>0){index--;render()}});
+$("nextBtn").addEventListener("click",()=>{if(index<questions.length-1){index++;render()}else showResults()});
+function getScore(){
+  let total=0,byDim=dimensions.map(()=>({score:0,total:0}));
+  questions.forEach((q,i)=>{
+    byDim[q.d].total++;
+    const a=answers[i]||[];
+    const ok=checked[i]&&q.a.every(v=>a.includes(v))&&a.every(v=>q.a.includes(v));
+    if(ok){total++;byDim[q.d].score++}
+  });
+  return {total,byDim};
+}
+function showResults(){
+  const {total,byDim}=getScore();$("quizPanel").hidden=true;$("finish").style.display="block";
+  $("scoreNumber").textContent=total+"/3";
+  let level,desc,rec;
+  if(total===0){level="Nivel inicial";desc="Se observan dificultades importantes en las habilidades examinadas.";rec="Prioriza la identificación de ideas principales, la elaboración de inferencias sencillas y la distinción entre afirmaciones y evidencias."}
+  else if(total===1){level="En desarrollo";desc="Reconoces algunos elementos clave, pero necesitas consolidar el análisis y la valoración crítica.";rec="Practica la identificación de tesis, razones y supuestos. Contrasta las conclusiones con los datos expuestos."}
+  else if(total===2){level="Competente";desc="Presentas un desempeño satisfactorio en las habilidades de lectura crítica evaluadas.";rec="Profundiza en la evaluación de argumentos complejos, explicaciones alternativas y limitaciones metodológicas."}
+  else{level="Avanzado";desc="Demuestras capacidad consistente para interpretar, contrastar y cuestionar información.";rec="Continúa aplicando este razonamiento a textos argumentativos y científicos de alta complejidad."}
+  $("levelName").textContent=level;$("levelDescription").textContent=desc;
+  $("dimensionResults").innerHTML="";
+  byDim.forEach((x,i)=>{
+    const wrap=document.createElement("div");wrap.className="dimension";
+    const top=document.createElement("div");top.className="dimension-top";
+    const name=document.createElement("span");name.textContent=dimensions[i];
+    const val=document.createElement("span");val.textContent=`${x.score}/${x.total}`;
+    top.append(name,val);
+    const bar=document.createElement("div");bar.className="bar";
+    const fill=document.createElement("div");fill.style.width=(x.score/x.total*100)+"%";bar.append(fill);
+    wrap.append(top,bar);$("dimensionResults").append(wrap);
+  });
+  $("recommendation").innerHTML="<strong>Orientación de aprendizaje</strong><br>"+rec+
+    "<br><br><small>Este resultado es diagnóstico y corresponde únicamente a las 3 tareas incluidas. No constituye, por sí solo, una medición exhaustiva ni un diagnóstico psicométrico del pensamiento crítico.</small>";
+}
+$("reviewBtn").addEventListener("click",()=>{$("finish").style.display="none";$("quizPanel").hidden=false;index=0;render()});
+$("restartBtn").addEventListener("click",()=>{index=0;answers=Array(questions.length).fill(null);checked=Array(questions.length).fill(false);$("finish").style.display="none";$("intro").hidden=false});
+</script>
+<script data-implementa-quiz="v2">
+(function(){
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjEEs7cO8bZrNVtu7TieukPeNk62heJ5suTffopqqkjbZcSNB5WZvCEVMvh3PFP06W/exec';
+  let sent = false;
+  let estudiante = null;
+  const log = [];
+  function textOf(sel){const el=document.querySelector(sel);return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+  function resultado(){
+    const r = window.__quizResult || {};
+    let puntaje = r.puntaje;
+    if(puntaje == null){const m = textOf('[id*="score" i],[class*="score" i],[id*="puntaje" i],[class*="puntaje" i]').match(/\d+([.,]\d+)?/); puntaje = m ? Number(m[0].replace(',','.')) : null;}
+    let nivel = r.nivel;
+    if(nivel == null){nivel = textOf('[id*="level" i],[class*="level" i],[id*="nivel" i],[class*="nivel" i]') || null;}
+    return {puntaje, nivel, dimensiones: r.dimensiones || {}, respuestas: r.respuestas || null};
+  }
+  function pedirIdentificacion(){
+    const css = document.createElement('style');
+    css.textContent = '.iq-ov{position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.iq-box{background:#fff;color:#0f172a;max-width:440px;width:100%;border-radius:16px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}.iq-box h2{margin:0 0 6px;font-size:1.25rem}.iq-box p{margin:0 0 14px;color:#475569;font-size:.95rem;line-height:1.45}.iq-box label{display:block;font-weight:700;font-size:.85rem;margin:12px 0 5px}.iq-box input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:1rem}.iq-box input:focus{outline:2px solid #2563eb;border-color:#2563eb}.iq-err{color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-top:10px}.iq-box button{width:100%;margin-top:6px;padding:12px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}';
+    document.head.appendChild(css);
+    const ov = document.createElement('div');
+    ov.className = 'iq-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','iq-t');
+    ov.innerHTML = '<div class="iq-box"><h2 id="iq-t">Antes de comenzar</h2><p>Escribe tu nombre o tu código para asociar tu resultado a tu registro.</p><label for="iq-n">Nombre completo</label><input id="iq-n" type="text" autocomplete="name" maxlength="120"><label for="iq-c">Código o documento</label><input id="iq-c" type="text" autocomplete="off" maxlength="40"><div class="iq-err" id="iq-e" role="alert"></div><button type="button" id="iq-b">Comenzar</button></div>';
+    document.body.appendChild(ov);
+    const n = ov.querySelector('#iq-n'), c = ov.querySelector('#iq-c'), e = ov.querySelector('#iq-e');
+    function continuar(){
+      const nombre = n.value.replace(/\s+/g,' ').trim(), codigo = c.value.replace(/\s+/g,' ').trim();
+      if(nombre.length < 3 && codigo.length < 3){e.textContent = 'Escribe tu nombre completo o tu código (mínimo 3 caracteres).'; n.focus(); return;}
+      estudiante = {nombre: nombre, codigo: codigo};
+      ov.remove();
+    }
+    ov.querySelector('#iq-b').addEventListener('click', continuar);
+    ov.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); continuar(); } });
+    n.focus();
+  }
+  function registrar(){
+    if(sent || !APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PEGA_AQUI')) return;
+    sent = true;
+    const res = resultado();
+    const form = document.querySelector('form');
+    let respuestas = res.respuestas;
+    if(!respuestas){
+      respuestas = form ? Object.fromEntries(new FormData(form)) : Object.fromEntries([...document.querySelectorAll('input,select,textarea')].filter(control=>control.name).map(control=>[control.name,control.value]));
+      if(log.length) respuestas.selecciones = log.slice();
+    }
+    const payload = { cuestionario:"Pensamiento crítico | Lectura crítica universitaria", version:"A", estudiante: estudiante || {nombre:'', codigo:''}, puntaje:res.puntaje, nivel:res.nivel, dimensiones:res.dimensiones, respuestas };
+    fetch(APPS_SCRIPT_URL,{method:'POST',mode:'no-cors',credentials:'include',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)}).catch(function(){ sent=false; });
+  }
+  document.addEventListener('change',function(e){const t=e.target;if(t&&t.name&&(t.type==='radio'||t.type==='checkbox'))log.push({campo:t.name,valor:t.value,marcado:t.checked});},true);
+  document.addEventListener('submit',registrar,true);
+  document.addEventListener('click',function(e){
+    const target = e.target.closest('button,[role="button"],input[type="submit"]');
+    if(!target) return;
+    const label = (target.textContent || target.value || '').toLowerCase();
+    if(/finalizar|ver resultados|enviar resultados|terminar|guardar resultados/.test(label)) setTimeout(registrar,0);
+  },true);
+  if(document.body) pedirIdentificacion(); else document.addEventListener('DOMContentLoaded', pedirIdentificacion);
+})();
+</script></body>
+</html>

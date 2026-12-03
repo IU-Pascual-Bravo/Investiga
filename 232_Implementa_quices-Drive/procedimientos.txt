@@ -1,0 +1,39 @@
+Drive
+https://drive.google.com/drive/folders/1XcqJIiMPetRqujsH12JnIWthouXPo2C2?usp=sharing
+https://drive.google.com/drive/folders/1XcqJIiMPetRqujsH12JnIWthouXPo2C2?usp=sharing
+
+Apps Script Google
+https://script.google.com/home
+
+
+URL
+https://script.google.com/macros/s/AKfycbxXqI0VnSrNsYIv3W0OO7CX-Kk_YTrU66GcVMCsb_onYAVxNIUdn5iRgKtHq2xmiUyt/exec
+
+Para el proyecto nuevo (corporativas), igual que ya te funciona:
+
+Abre index_identificacion.html, sube el cuestionario original, pega el enlace de la carpeta y descarga el HTML y el Codigo.gs.
+Pega el Codigo.gs en Apps Script, ejecuta configurarRegistro() y despliega como aplicación web, igual que hiciste con el que funciona.
+Pega la URL /exec en el asistente y descarga el HTML adaptado.
+
+Para personales:
+
+Ventana inicial que pide nombre o código del estudiante, con dos columnas nuevas en la hoja (Nombre y Código).
+Envío sin cookies de Google y con respuesta legible.
+Aviso en pantalla al terminar el cuestionario. Muestra “✔ Tu resultado fue registrado”, o “✖ No se pudo registrar:” con el mensaje exacto del script, o “✖ No se pudo confirmar el registro” si no hubo conexión. Así ves el resultado en el propio cuestionario, sin ir a Ejecuciones ni a la hoja.
+
+Pasos con el proyecto nuevo, uno solo de verificación:
+
+En index_personales.html, sube el cuestionario original, pega la carpeta, y descarga el Codigo.gs.
+En Apps Script pégalo, ejecuta configurarRegistro() y aprueba los permisos.
+Implementar → Nueva implementación → Aplicación web, con Ejecutar como: Yo y Quién tiene acceso: Cualquier persona. Copia la URL /exec.
+Pega esa URL en el asistente y descarga el HTML adaptado.
+Ábrelo en una ventana de incógnito, resuélvelo y mira el aviso verde o rojo al final.
+
+Si sale verde, queda hecho. Si sale rojo, copia el mensaje tal cual y con eso te digo qué corregir.
+
+Dos advertencias:
+
+Este HTML no sirve con el despliegue limitado a tu dominio: en ese caso el aviso saldría rojo aunque el dato sí se guarde. Úsalo solo con acceso “Cualquier persona”.
+Lo que escribe el estudiante no se verifica, y cualquiera con la URL podría enviar datos falsos. Es el costo de abrir el acceso.
+
+

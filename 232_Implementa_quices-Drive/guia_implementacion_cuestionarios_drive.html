@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Guía de implementación de cuestionarios en Google Drive</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Guía de implementación de cuestionarios en Google
+Drive</h1>
+</header>
+<h1
+id="guía-de-implementación-registro-automático-de-cuestionarios-en-google-drive">Guía
+de implementación: registro automático de cuestionarios en Google
+Drive</h1>
+<p><strong>Institución:</strong> IU Pascual Bravo<br />
+<strong>Solución:</strong> cuestionarios HTML5 + Google Apps Script +
+Google Sheets + Google Drive<br />
+<strong>Objetivo:</strong> reutilizar el mecanismo de registro
+automático con otros cuestionarios y otras carpetas de Drive.</p>
+<hr />
+<h2 id="cómo-funciona">1. ¿Cómo funciona?</h2>
+<p>El estudiante abre un cuestionario HTML5, responde y finaliza. El
+cuestionario envía un paquete de datos a una aplicación web de Google
+Apps Script. Apps Script identifica la cuenta institucional, valida el
+dominio y añade una fila a una hoja de cálculo guardada en la carpeta de
+Drive configurada.</p>
+<p><strong>Flujo:</strong> estudiante → cuestionario HTML5 → aplicación
+web de Apps Script → Google Sheets → carpeta de Google Drive.</p>
+<p>La autenticación institucional y los permisos de la carpeta son
+controles distintos: restringir la carpeta no restringe por sí solo el
+acceso a la aplicación web.</p>
+<h2 id="requisitos-previos">2. Requisitos previos</h2>
+<ul>
+<li>Una cuenta institucional de Google Workspace con permiso de editor
+en la carpeta de destino.</li>
+<li>Una carpeta de Google Drive donde se almacenarán los datos.</li>
+<li>Un proyecto de Google Apps Script.</li>
+<li>Un cuestionario HTML5 que pueda ejecutar JavaScript.</li>
+<li>Permiso institucional para desplegar aplicaciones web de Apps
+Script.</li>
+<li>Una prueba con una cuenta estudiantil antes de distribuir el
+cuestionario.</li>
+</ul>
+<h2 id="identificar-el-id-de-la-carpeta-de-drive">3. Identificar el ID
+de la carpeta de Drive</h2>
+<p>Abre la carpeta de destino. Su dirección tendrá una forma similar
+a:</p>
+<p><code>https://drive.google.com/drive/folders/ID_DE_LA_CARPETA?usp=sharing</code></p>
+<p>Copia únicamente el identificador que aparece después de
+<code>/folders/</code> y antes de <code>?</code>.</p>
+<p>Ejemplo:</p>
+<p><code>https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp</code></p>
+<p>El ID sería:</p>
+<p><code>1AbCdEfGhIjKlMnOp</code></p>
+<p>No uses el enlace completo como ID.</p>
+<h2 id="preparar-google-apps-script">4. Preparar Google Apps Script</h2>
+<ol type="1">
+<li>Entra en <a href="https://script.google.com/">Google Apps
+Script</a>.</li>
+<li>Crea un proyecto, por ejemplo,
+<code>Registro de resultados – Mi cuestionario</code>.</li>
+<li>Abre el archivo <code>Código.gs</code>.</li>
+<li>Pega el código base siguiente.</li>
+<li>Sustituye <code>ID_DE_LA_CARPETA</code> por el ID real de la
+carpeta.</li>
+<li>Guarda el proyecto.</li>
+</ol>
+<h3 id="código-base-de-apps-script">Código base de Apps Script</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> FOLDER_ID <span class="op">=</span> <span class="st">&#39;ID_DE_LA_CARPETA&#39;</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> SHEET_NAME <span class="op">=</span> <span class="st">&#39;Registro de cuestionarios&#39;</span><span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> PROPERTY_KEY <span class="op">=</span> <span class="st">&#39;SPREADSHEET_ID&#39;</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> DOMAIN <span class="op">=</span> <span class="st">&#39;@pascualbravo.edu.co&#39;</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">configurarRegistro</span>() {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> properties <span class="op">=</span> PropertiesService<span class="op">.</span><span class="fu">getScriptProperties</span>()<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> id <span class="op">=</span> properties<span class="op">.</span><span class="fu">getProperty</span>(PROPERTY_KEY)<span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> spreadsheet<span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (id) {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    spreadsheet <span class="op">=</span> SpreadsheetApp<span class="op">.</span><span class="fu">openById</span>(id)<span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> folder <span class="op">=</span> DriveApp<span class="op">.</span><span class="fu">getFolderById</span>(FOLDER_ID)<span class="op">;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    spreadsheet <span class="op">=</span> SpreadsheetApp<span class="op">.</span><span class="fu">create</span>(SHEET_NAME)<span class="op">;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    DriveApp<span class="op">.</span><span class="fu">getFileById</span>(spreadsheet<span class="op">.</span><span class="fu">getId</span>())<span class="op">.</span><span class="fu">moveTo</span>(folder)<span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    properties<span class="op">.</span><span class="fu">setProperty</span>(PROPERTY_KEY<span class="op">,</span> spreadsheet<span class="op">.</span><span class="fu">getId</span>())<span class="op">;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sheet <span class="op">=</span> spreadsheet<span class="op">.</span><span class="fu">getSheets</span>()[<span class="dv">0</span>]<span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    sheet<span class="op">.</span><span class="fu">setName</span>(<span class="st">&#39;Respuestas&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    sheet<span class="op">.</span><span class="fu">appendRow</span>([</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="st">&#39;Fecha y hora&#39;</span><span class="op">,</span> <span class="st">&#39;Correo institucional&#39;</span><span class="op">,</span> <span class="st">&#39;Cuestionario&#39;</span><span class="op">,</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">&#39;Versión&#39;</span><span class="op">,</span> <span class="st">&#39;Puntaje&#39;</span><span class="op">,</span> <span class="st">&#39;Nivel&#39;</span><span class="op">,</span> <span class="st">&#39;Dimensiones&#39;</span><span class="op">,</span> <span class="st">&#39;Respuestas&#39;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    ])<span class="op">;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    sheet<span class="op">.</span><span class="fu">setFrozenRows</span>(<span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  Logger<span class="op">.</span><span class="fu">log</span>(<span class="st">&#39;Hoja de cálculo: &#39;</span> <span class="op">+</span> spreadsheet<span class="op">.</span><span class="fu">getUrl</span>())<span class="op">;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">doGet</span>() {</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ContentService</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">createTextOutput</span>(<span class="st">&#39;Servicio de registro activo.&#39;</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">setMimeType</span>(ContentService<span class="op">.</span><span class="at">MimeType</span><span class="op">.</span><span class="at">TEXT</span>)<span class="op">;</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">doPost</span>(e) {</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> {</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> email <span class="op">=</span> (Session<span class="op">.</span><span class="fu">getActiveUser</span>()<span class="op">.</span><span class="fu">getEmail</span>() <span class="op">||</span> <span class="st">&#39;&#39;</span>)<span class="op">.</span><span class="fu">toLowerCase</span>()<span class="op">;</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>email <span class="op">||</span> <span class="op">!</span>email<span class="op">.</span><span class="fu">endsWith</span>(DOMAIN)) {</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>      <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="st">&#39;No se pudo verificar una cuenta institucional autorizada.&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> data <span class="op">=</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(e<span class="op">.</span><span class="at">postData</span><span class="op">.</span><span class="at">contents</span> <span class="op">||</span> <span class="st">&#39;{}&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>data<span class="op">.</span><span class="at">cuestionario</span> <span class="op">||</span> <span class="op">!</span>data<span class="op">.</span><span class="at">version</span>) {</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>      <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="st">&#39;Falta identificar el cuestionario o su versión.&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> id <span class="op">=</span> PropertiesService<span class="op">.</span><span class="fu">getScriptProperties</span>()</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">getProperty</span>(PROPERTY_KEY)<span class="op">;</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>id) <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="st">&#39;Ejecuta primero configurarRegistro().&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sheet <span class="op">=</span> SpreadsheetApp<span class="op">.</span><span class="fu">openById</span>(id)<span class="op">.</span><span class="fu">getSheetByName</span>(<span class="st">&#39;Respuestas&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>sheet) <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="st">&#39;No se encontró la hoja Respuestas.&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> lock <span class="op">=</span> LockService<span class="op">.</span><span class="fu">getScriptLock</span>()<span class="op">;</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    lock<span class="op">.</span><span class="fu">waitLock</span>(<span class="dv">15000</span>)<span class="op">;</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> {</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>      sheet<span class="op">.</span><span class="fu">appendRow</span>([</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        <span class="kw">new</span> <span class="bu">Date</span>()<span class="op">,</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>        email<span class="op">,</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>        <span class="bu">String</span>(data<span class="op">.</span><span class="at">cuestionario</span>)<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">150</span>)<span class="op">,</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>        <span class="bu">String</span>(data<span class="op">.</span><span class="at">version</span>)<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">30</span>)<span class="op">,</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>        <span class="bu">Number</span>(data<span class="op">.</span><span class="at">puntaje</span>) <span class="op">||</span> <span class="dv">0</span><span class="op">,</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>        <span class="bu">String</span>(data<span class="op">.</span><span class="at">nivel</span> <span class="op">||</span> <span class="st">&#39;&#39;</span>)<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">100</span>)<span class="op">,</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>        <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(data<span class="op">.</span><span class="at">dimensiones</span> <span class="op">||</span> {})<span class="op">,</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>        <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(data<span class="op">.</span><span class="at">respuestas</span> <span class="op">||</span> {})</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>      ])<span class="op">;</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    } <span class="cf">finally</span> {</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>      lock<span class="op">.</span><span class="fu">releaseLock</span>()<span class="op">;</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ContentService<span class="op">.</span><span class="fu">createTextOutput</span>(</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>      <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({ <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">mensaje</span><span class="op">:</span> <span class="st">&#39;Registro guardado.&#39;</span> })</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    )<span class="op">.</span><span class="fu">setMimeType</span>(ContentService<span class="op">.</span><span class="at">MimeType</span><span class="op">.</span><span class="at">JSON</span>)<span class="op">;</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">catch</span> (error) {</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ContentService<span class="op">.</span><span class="fu">createTextOutput</span>(</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>      <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({ <span class="dt">ok</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span> <span class="dt">error</span><span class="op">:</span> error<span class="op">.</span><span class="at">message</span> })</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>    )<span class="op">.</span><span class="fu">setMimeType</span>(ContentService<span class="op">.</span><span class="at">MimeType</span><span class="op">.</span><span class="at">JSON</span>)<span class="op">;</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h3 id="ejecutar-la-configuración-inicial">Ejecutar la configuración
+inicial</h3>
+<ol type="1">
+<li>En el selector de funciones, elige
+<code>configurarRegistro</code>.</li>
+<li>Pulsa <strong>Ejecutar</strong>.</li>
+<li>Autoriza el acceso a Google Drive y Google Sheets con la cuenta
+institucional.</li>
+<li>Revisa el registro de ejecución y confirma que se haya creado la
+hoja dentro de la carpeta indicada.</li>
+</ol>
+<p>La función guarda el ID de la hoja en las propiedades del proyecto.
+Si la ejecutas otra vez, reutiliza la hoja existente.</p>
+<h2 id="publicar-la-aplicación-web">5. Publicar la aplicación web</h2>
+<ol type="1">
+<li>Pulsa <strong>Implementar → Nueva implementación</strong>.</li>
+<li>Selecciona <strong>Aplicación web</strong>.</li>
+<li>En <strong>Ejecutar como</strong>, selecciona la cuenta propietaria
+del proyecto (<strong>Yo</strong>).</li>
+<li>En <strong>Quién tiene acceso</strong>, selecciona la opción más
+restrictiva que permita el dominio institucional, por ejemplo, usuarios
+de <code>pascualbravo.edu.co</code>.</li>
+<li>Pulsa <strong>Implementar</strong>.</li>
+<li>Autoriza si Google lo solicita y copia la URL que termina en
+<code>/exec</code>.</li>
+</ol>
+<p>La opción de acceso disponible depende de las políticas del
+administrador de Google Workspace. Si no aparece la restricción por
+dominio, consulta al administrador; no abras el servicio públicamente
+como solución rápida.</p>
+<p><strong>Importante sobre la identidad:</strong>
+<code>Session.getActiveUser().getEmail()</code> puede no devolver el
+correo en todos los contextos. La disponibilidad depende del tipo de
+despliegue y de las políticas de Workspace. Prueba con una cuenta
+institucional distinta de la propietaria antes de distribuir el
+cuestionario. No confíes en un correo enviado por el propio HTML como
+prueba de identidad: el cliente puede modificarlo.</p>
+<h2 id="conectar-un-cuestionario-html5">6. Conectar un cuestionario
+HTML5</h2>
+<p>En el JavaScript del cuestionario, define la URL de
+implementación:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> APPS_SCRIPT_URL <span class="op">=</span> <span class="st">&#39;PEGA_AQUI_LA_URL_DE_IMPLEMENTACION&#39;</span><span class="op">;</span></span></code></pre></div>
+<p>Cuando el estudiante termina y el cuestionario ya calculó sus
+resultados, construye un objeto con esta estructura:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> payload <span class="op">=</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">cuestionario</span><span class="op">:</span> <span class="st">&#39;Pensamiento crítico&#39;</span><span class="op">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">version</span><span class="op">:</span> <span class="st">&#39;A&#39;</span><span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">puntaje</span><span class="op">:</span> <span class="dv">16</span><span class="op">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">nivel</span><span class="op">:</span> <span class="st">&#39;Avanzado&#39;</span><span class="op">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">dimensiones</span><span class="op">:</span> {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">interpretacion</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">argumentacion</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">evidencias</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">reflexion</span><span class="op">:</span> <span class="dv">5</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">respuestas</span><span class="op">:</span> {</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">pregunta_1</span><span class="op">:</span> { <span class="dt">seleccion</span><span class="op">:</span> [<span class="st">&#39;b&#39;</span>]<span class="op">,</span> <span class="dt">correcta</span><span class="op">:</span> [<span class="st">&#39;b&#39;</span>]<span class="op">,</span> <span class="dt">acierto</span><span class="op">:</span> <span class="kw">true</span> }<span class="op">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">pregunta_2</span><span class="op">:</span> { <span class="dt">seleccion</span><span class="op">:</span> [<span class="st">&#39;a&#39;</span>]<span class="op">,</span> <span class="dt">correcta</span><span class="op">:</span> [<span class="st">&#39;c&#39;</span>]<span class="op">,</span> <span class="dt">acierto</span><span class="op">:</span> <span class="kw">false</span> }</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<p>Adapta los nombres y valores a las dimensiones, preguntas y escala de
+tu instrumento. El ejemplo anterior es ilustrativo: no copies
+puntuaciones ficticias a un cuestionario real.</p>
+<p>Envía el objeto al completar la evaluación:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fetch</span>(APPS_SCRIPT_URL<span class="op">,</span> {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">method</span><span class="op">:</span> <span class="st">&#39;POST&#39;</span><span class="op">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">mode</span><span class="op">:</span> <span class="st">&#39;no-cors&#39;</span><span class="op">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">credentials</span><span class="op">:</span> <span class="st">&#39;include&#39;</span><span class="op">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">headers</span><span class="op">:</span> {</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;Content-Type&#39;</span><span class="op">:</span> <span class="st">&#39;text/plain;charset=UTF-8&#39;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">body</span><span class="op">:</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(payload)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">then</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mostrarMensaje</span>(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;Solicitud transmitida. Verifica el registro institucional.&#39;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">catch</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mostrarMensaje</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;No se pudo transmitir la solicitud. Informa al docente.&#39;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p><code>no-cors</code> evita ciertos bloqueos de lectura de respuesta
+del navegador, pero la respuesta queda opaca. Por tanto, el
+<code>.then()</code> <strong>no demuestra</strong> que la fila haya sido
+guardada. La confirmación definitiva se realiza revisando Google Sheets
+o implementando un mecanismo de confirmación verificable.</p>
+<p>Integra el envío en la función que muestra los resultados finales,
+después de calcular puntaje, nivel y dimensiones. Evita ejecutarlo al
+cambiar de pregunta o al volver a la pantalla de resultados. Usa una
+variable de control para no enviar dos veces el mismo intento.</p>
+<h2 id="reutilizarlo-con-otros-cuestionarios-y-carpetas">7. Reutilizarlo
+con otros cuestionarios y carpetas</h2>
+<p>Hay dos escenarios:</p>
+<h3 id="a.-otro-cuestionario-en-la-misma-carpeta-y-hoja">A. Otro
+cuestionario en la misma carpeta y hoja</h3>
+<ul>
+<li>Reutiliza la misma URL <code>/exec</code>.</li>
+<li>Envía un nombre distinto en <code>cuestionario</code>.</li>
+<li>Identifica la versión, por ejemplo <code>A</code>, <code>B</code>,
+<code>Pretest</code> o <code>Postest</code>.</li>
+<li>Conserva los campos <code>puntaje</code>, <code>nivel</code>,
+<code>dimensiones</code> y <code>respuestas</code>.</li>
+<li>La hoja central recibirá todos los intentos y podrás filtrarlos por
+cuestionario y versión.</li>
+</ul>
+<h3 id="b.-otro-cuestionario-en-otra-carpeta">B. Otro cuestionario en
+otra carpeta</h3>
+<p>La opción más sencilla de administrar es crear otro proyecto de Apps
+Script para esa carpeta, cambiar <code>FOLDER_ID</code>, ejecutar
+<code>configurarRegistro()</code> y desplegar una nueva aplicación web.
+Después pega la nueva URL <code>/exec</code> en el cuestionario
+correspondiente.</p>
+<p>También se puede ampliar un único proyecto para manejar varias
+carpetas, pero requiere una configuración adicional que relacione cada
+cuestionario con un destino autorizado. No permitas que el HTML envíe un
+ID de carpeta arbitrario para que el servidor guarde archivos allí.</p>
+<h2 id="protocolo-de-pruebas-antes-de-publicar">8. Protocolo de pruebas
+antes de publicar</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />La cuenta propietaria tiene permiso
+de editor en la carpeta.</label></li>
+<li><label><input type="checkbox" /><code>configurarRegistro()</code> se
+ejecutó sin errores.</label></li>
+<li><label><input type="checkbox" />La hoja apareció en la carpeta
+correcta.</label></li>
+<li><label><input type="checkbox" />La aplicación web está desplegada
+con acceso institucional restringido.</label></li>
+<li><label><input type="checkbox" />Una cuenta estudiantil puede abrir y
+enviar el cuestionario.</label></li>
+<li><label><input type="checkbox" />Apps Script identifica el correo
+institucional del estudiante.</label></li>
+<li><label><input type="checkbox" />Se crea una fila con fecha, correo,
+cuestionario y versión correctos.</label></li>
+<li><label><input type="checkbox" />Los puntajes y las respuestas
+coinciden con la pantalla de resultados.</label></li>
+<li><label><input type="checkbox" />Un segundo intento queda registrado
+como otro intento, si esa es la política definida.</label></li>
+<li><label><input type="checkbox" />Los usuarios no autorizados no
+pueden registrar resultados.</label></li>
+</ul>
+<h2 id="privacidad-y-buenas-prácticas">9. Privacidad y buenas
+prácticas</h2>
+<ul>
+<li>Informa a los estudiantes qué datos se recopilan, para qué se usan y
+quién puede consultarlos.</li>
+<li>Recopila únicamente los datos necesarios para la evaluación.</li>
+<li>Restringe el acceso a la hoja y a la carpeta al personal
+autorizado.</li>
+<li>No incluyas contraseñas, tokens ni secretos en el HTML.</li>
+<li>No uses el correo escrito en el formulario como autenticación.</li>
+<li>Define cuánto tiempo conservarás los registros y cómo atenderás
+solicitudes relacionadas con datos personales.</li>
+<li>Si el registro falla, ofrece un procedimiento alternativo para que
+el estudiante no pierda su resultado.</li>
+<li>Para evaluaciones de alto impacto, considera controles adicionales
+de auditoría, integridad y validación del instrumento.</li>
+</ul>
+<h2 id="solución-de-problemas">10. Solución de problemas</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problema</th>
+<th>Qué revisar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No se crea la hoja</td>
+<td>ID de carpeta, permiso de editor y autorizaciones de Apps
+Script.</td>
+</tr>
+<tr class="even">
+<td>No aparece el correo</td>
+<td>Contexto de ejecución, despliegue y políticas de Workspace.</td>
+</tr>
+<tr class="odd">
+<td>El estudiante no puede abrir la aplicación</td>
+<td>Restricción de dominio y política del administrador.</td>
+</tr>
+<tr class="even">
+<td>El cuestionario muestra envío, pero no hay fila</td>
+<td>Historial de ejecuciones de Apps Script, errores y estructura del
+paquete JSON.</td>
+</tr>
+<tr class="odd">
+<td>Los resultados quedan en columnas incorrectas</td>
+<td>Encabezados y orden de <code>appendRow()</code>; comprobar que el
+HTML envía los campos esperados.</td>
+</tr>
+<tr class="even">
+<td>Se registran filas duplicadas</td>
+<td>Control de envío en el HTML y política para intentos repetidos.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="lista-de-configuración-que-debes-conservar-por-proyecto">Lista
+de configuración que debes conservar por proyecto</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nombre del cuestionario</td>
+<td>Nombre identificable</td>
+</tr>
+<tr class="even">
+<td>ID de carpeta</td>
+<td>ID de la carpeta de Drive</td>
+</tr>
+<tr class="odd">
+<td>URL de Apps Script</td>
+<td>URL de implementación <code>/exec</code></td>
+</tr>
+<tr class="even">
+<td>Dominio autorizado</td>
+<td><code>@pascualbravo.edu.co</code></td>
+</tr>
+<tr class="odd">
+<td>Nombre de hoja</td>
+<td><code>Respuestas</code></td>
+</tr>
+<tr class="even">
+<td>Versión</td>
+<td>A, B, pretest, postest, etc.</td>
+</tr>
+<tr class="odd">
+<td>Responsable</td>
+<td>Cuenta institucional propietaria</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nota final:</strong> esta guía describe un patrón
+reutilizable. Cada nuevo cuestionario debe adaptar el paquete de datos y
+probar la autenticación, el guardado y la correspondencia de
+puntuaciones antes de ponerse en producción.</p>
+</body>
+</html>
