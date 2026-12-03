@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tutor ABP Express: tutor socrático para el Aprendizaje Basado en Problemas durante una sesión de clase.">
+    <title>Tutor ABP Express</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#appMain">Saltar al contenido</a>
+
+    <header class="app-header">
+        <div class="header-bar">
+            <div class="header-logo header-logo-left">
+                <span class="logo-pill">
+                    <img src="logoPB.png" alt="Institución Universitaria Pascual Bravo" width="1520" height="370">
+                </span>
+            </div>
+
+            <div class="header-title">
+                <h1>Tutor ABP Express</h1>
+                <p>Aprendizaje Basado en Problemas en 45-60 minutos</p>
+            </div>
+
+            <div class="header-logo header-logo-right">
+                <img src="logo_escuela.png" alt="Escuela de Pensamiento Educativo y Pedagógico" width="2000" height="700">
+            </div>
+        </div>
+
+        <nav class="header-toolbar" aria-label="Acciones de la aplicación">
+            <button type="button" id="openSettingsBtn" class="btn btn-ghost">⚙️ Configuración IA</button>
+            <button type="button" id="downloadSessionBtn" class="btn btn-accent" hidden>💾 Descargar sesión</button>
+            <button type="button" id="newSessionBtn" class="btn btn-ghost" hidden>🔄 Nueva sesión</button>
+        </nav>
+    </header>
+
+    <main id="appMain" class="app-main">
+        <!-- Pantalla 1: Inicio -->
+        <section id="homeScreen" class="home-screen" aria-labelledby="homeTitle">
+            <div class="home-card">
+                <p class="eyebrow">Aprendizaje Basado en Problemas</p>
+                <h2 id="homeTitle">¿Qué tema quieres explorar hoy?</h2>
+                <p class="lead">Escribe un tema o concepto. El tutor creará un escenario problema y te guiará paso a paso con preguntas, sin entregarte la respuesta directamente.</p>
+
+                <div id="configWarning" class="alert alert-warning" role="status" hidden>
+                    <span>Necesitas configurar un proveedor y una API Key antes de generar el escenario.</span>
+                    <button type="button" id="configWarningBtn" class="btn btn-link">Abrir configuración</button>
+                </div>
+
+                <form id="topicForm" class="topic-form" novalidate>
+                    <div class="field">
+                        <label for="topicInput">Tema o concepto</label>
+                        <input type="text" id="topicInput" name="topic" maxlength="200" placeholder="Ej.: Ley de Ohm, función cuadrática, fotosíntesis..." autocomplete="off" required>
+                        <p class="field-hint">Máximo 200 caracteres.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="levelSelect">Nivel educativo</label>
+                        <select id="levelSelect" name="level">
+                            <option value="secundaria">Secundaria</option>
+                            <option value="universitario">Universitario</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="generateScenarioBtn" class="btn btn-primary btn-block">🧩 Generar Escenario Problema</button>
+                </form>
+
+                <div id="homeLoading" class="loading" role="status" hidden>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span id="homeLoadingText">Creando el escenario...</span>
+                </div>
+
+                <p id="homeError" class="alert alert-error" role="alert" hidden></p>
+            </div>
+        </section>
+
+        <!-- Pantalla 2: Sesión ABP -->
+        <section id="sessionScreen" class="session-screen" aria-label="Sesión ABP" hidden>
+            <nav class="stepper-nav" aria-label="Progreso de la sesión">
+                <ol id="stepper" class="stepper">
+                    <li class="step is-active" data-phase="1" aria-current="step">
+                        <span class="step-number">1</span>
+                        <span class="step-label">Planteamiento</span>
+                    </li>
+                    <li class="step is-locked" data-phase="2">
+                        <span class="step-number">2</span>
+                        <span class="step-label">Hechos e hipótesis</span>
+                    </li>
+                    <li class="step is-locked" data-phase="3">
+                        <span class="step-number">3</span>
+                        <span class="step-label">Objetivos de aprendizaje</span>
+                    </li>
+                    <li class="step is-locked" data-phase="4">
+                        <span class="step-number">4</span>
+                        <span class="step-label">Investigación y análisis</span>
+                    </li>
+                    <li class="step is-locked" data-phase="5">
+                        <span class="step-number">5</span>
+                        <span class="step-label">Síntesis y resolución</span>
+                    </li>
+                </ol>
+                <progress id="phaseProgress" class="phase-progress" max="5" value="1" aria-label="Avance de la sesión"></progress>
+            </nav>
+
+            <div class="split-view">
+                <!-- Panel izquierdo fijo: escenario -->
+                <aside id="scenarioPanel" class="panel panel-scenario" aria-labelledby="scenarioTitle">
+                    <div class="panel-header">
+                        <p class="eyebrow">Contexto fijo</p>
+                        <h2 id="scenarioTitle">Escenario problema</h2>
+                    </div>
+                    <div id="scenarioContent" class="markdown-body scenario-content">
+                        <p class="placeholder">El escenario aparecerá aquí.</p>
+                    </div>
+                </aside>
+
+                <!-- Panel derecho interactivo: fase actual, diálogo y redacción -->
+                <section id="workPanel" class="panel panel-work" aria-labelledby="phaseTitle">
+                    <div class="panel-header">
+                        <p id="phaseLabel" class="eyebrow">Fase 1 de 5</p>
+                        <h2 id="phaseTitle">Planteamiento del escenario</h2>
+                    </div>
+
+                    <div id="phaseInstructions" class="phase-instructions markdown-body"></div>
+
+                    <div id="chatHistory" class="chat-history" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+                    <div id="chatLoading" class="loading" role="status" hidden>
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span id="chatLoadingText">El tutor está pensando...</span>
+                    </div>
+
+                    <p id="chatError" class="alert alert-error" role="alert" hidden></p>
+
+                    <form id="responseForm" class="response-form" novalidate>
+                        <label for="studentInput" id="studentInputLabel">Tu respuesta</label>
+                        <textarea id="studentInput" rows="6" maxlength="5000" placeholder="Escribe tu análisis aquí..."></textarea>
+                        <div class="response-actions">
+                            <span id="charCounter" class="char-counter">0 / 5000</span>
+                            <div class="button-group">
+                                <button type="submit" id="sendResponseBtn" class="btn btn-primary">📨 Enviar al tutor</button>
+                                <button type="button" id="advancePhaseBtn" class="btn btn-success" disabled>Avanzar a la siguiente fase ➡️</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div id="finishSection" class="finish-section" hidden>
+                        <p>¡Sesión completada! Descarga tu evidencia de aprendizaje.</p>
+                        <button type="button" id="exportBtn" class="btn btn-primary">📥 Descargar reporte (.md)</button>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de configuración BYOK -->
+    <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+        <form id="settingsForm" class="settings-form" novalidate>
+            <div class="dialog-header">
+                <h2 id="settingsTitle">Configuración de IA (BYOK)</h2>
+                <button type="button" id="closeSettingsBtn" class="btn btn-icon" aria-label="Cerrar configuración">✕</button>
+            </div>
+
+            <p class="field-hint">Tu API Key se guarda solo en el localStorage de este navegador y se envía únicamente al proveedor seleccionado.</p>
+
+            <div class="field">
+                <label for="providerSelect">Proveedor</label>
+                <select id="providerSelect" name="provider">
+                    <option value="free">Red Descartes (sin API Key)</option>
+                    <option value="google">Google AI Studio</option>
+                    <option value="mistral">Mistral AI</option>
+                    <option value="cohere">Cohere</option>
+                    <option value="groq">Groq</option>
+                    <option value="pollinations">Pollinations AI</option>
+                    <option value="openrouter">OpenRouter</option>
+                    <option value="deepseek">DeepSeek</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="modelSelect">Modelo de texto</label>
+                <select id="modelSelect" name="model"></select>
+            </div>
+
+            <div class="field">
+                <label for="apiKeyInput" id="apiKeyLabel">API Key</label>
+                <div class="input-with-button">
+                    <input type="password" id="apiKeyInput" name="apiKey" autocomplete="off" spellcheck="false">
+                    <button type="button" id="toggleKeyVisibilityBtn" class="btn btn-ghost" aria-pressed="false" aria-label="Mostrar u ocultar API Key">👁️</button>
+                </div>
+                <p id="providerHint" class="field-hint"></p>
+            </div>
+
+            <div class="settings-tools">
+                <button type="button" id="getApiKeyBtn" class="btn btn-ghost">🔑 Obtener API Key</button>
+                <button type="button" id="validateKeyBtn" class="btn btn-ghost">✅ Validar</button>
+                <button type="button" id="clearKeyBtn" class="btn btn-danger-ghost">🧹 Borrar clave</button>
+            </div>
+
+            <p id="settingsStatus" class="settings-status" role="status" aria-live="polite"></p>
+
+            <div class="dialog-footer">
+                <button type="submit" id="saveSettingsBtn" class="btn btn-primary">💾 Guardar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="app-footer">
+        <p>Herramienta diseñada por <strong>Juan Guillermo Rivera Berrío</strong> con tecnología Claude Haiku 5.5, para la <strong>IU Pascual Bravo</strong>.</p>
+        <p class="footer-note">Tu progreso y tu configuración se guardan únicamente en este navegador.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+    <script src="app.js" defer></script>
+</body>
+</html>
